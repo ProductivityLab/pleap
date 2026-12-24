@@ -28,9 +28,10 @@ import traceback
 
 import numpy as np
 import pandas as pd
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5 import QtCore, QtWidgets
 
 from pleap import __version__
+from pleap.gui import display
 from pleap.viz import figures as VF
 from pleap.viz import tables as VT
 
@@ -143,6 +144,7 @@ class VizTabMixin:
         v.addLayout(h2)
 
         self.viz_holder = QtWidgets.QVBoxLayout()
+        self.viz_holder.setContentsMargins(0, 0, 0, 0)
         box = QtWidgets.QWidget(); box.setLayout(self.viz_holder)
         v.addWidget(box, 1)
         if not MPL_OK:
@@ -270,6 +272,9 @@ class VizTabMixin:
             if wd is not None:
                 wd.setParent(None)
         canvas = FigureCanvas(fig)
+        # The margins were set for the size the figure was made at.  Shown lower
+        # than that, it would lose its title and axis labels.
+        canvas.mpl_connect("resize_event", lambda event: VF.fit_margins(fig))
         toolbar = NavToolbar(canvas, self)
         self.viz_holder.addWidget(toolbar)
         self.viz_holder.addWidget(canvas, 1)
@@ -287,8 +292,9 @@ class VizTabMixin:
         if not fn:
             return
         try:
-            self._last_fig.savefig(fn, dpi=300, bbox_inches="tight",
-                                   facecolor=self._last_fig.get_facecolor())
+            with VF.usual_height(self._last_fig):
+                self._last_fig.savefig(fn, dpi=300, bbox_inches="tight",
+                                       facecolor=self._last_fig.get_facecolor())
             QtWidgets.QMessageBox.information(
                 self, "Save figure", f"Saved at 300 dpi:\n{fn}")
         except Exception:
@@ -300,7 +306,8 @@ class VizTabMixin:
             return
         title = self.cmb_chart.currentText()
         try:
-            png = VF.figure_to_png(self._last_fig, dpi=200)
+            with VF.usual_height(self._last_fig):
+                png = VF.figure_to_png(self._last_fig, dpi=200)
         except Exception:
             QtWidgets.QMessageBox.critical(self, "Error", traceback.format_exc()); return
         self._appendix_figs.append({"title": title, "png": png})
@@ -336,7 +343,7 @@ class VizTabMixin:
         v.addLayout(h2)
 
         self.txt_ptable = QtWidgets.QPlainTextEdit(); self.txt_ptable.setReadOnly(True)
-        self.txt_ptable.setFont(QtGui.QFont("Consolas", 10))
+        self.txt_ptable.setFont(display.mono_font())
         self.txt_ptable.setLineWrapMode(QtWidgets.QPlainTextEdit.NoWrap)
         v.addWidget(self.txt_ptable, 1)
         return w

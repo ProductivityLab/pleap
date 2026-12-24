@@ -26,6 +26,8 @@ and font scale); every builder reads the current theme when it draws.
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
+import contextlib
+
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
@@ -33,7 +35,8 @@ from matplotlib.figure import Figure
 __all__ = ["set_korean_font", "set_theme", "current_theme", "PALETTES",
            "STYLES", "fig_frontier", "fig_eff_hist", "fig_eff_bar",
            "fig_boot_ci", "fig_malm_trend", "fig_malm_quadrant",
-           "fig_malm_bar", "fig_malm_box", "figure_to_png"]
+           "fig_malm_bar", "fig_malm_box", "fit_margins", "usual_height",
+           "figure_to_png"]
 
 _FONT_READY = False
 
@@ -153,6 +156,28 @@ def _style(ax, title=None, xlabel=None, ylabel=None, legend=True):
         if _STYLE == "Classic box":
             leg.get_frame().set_facecolor(_bg())
             leg.get_frame().set_edgecolor(_muted())
+
+
+def fit_margins(fig):
+    """Fit the axes to the size the figure has now, above a note if it has one."""
+    note = 1.6 * fig.texts[0].get_fontsize() / 72 if fig.texts else 0   # inches
+    fig.tight_layout(rect=(0, note / fig.get_figheight(), 1, 1))
+
+
+@contextlib.contextmanager
+def usual_height(fig, inches=4.5):
+    """Save a chart squeezed by a low window at the height it has in others."""
+    width, height = fig.get_size_inches()
+    if height >= inches:
+        yield
+        return
+    fig.set_size_inches(width, inches, forward=False)
+    fit_margins(fig)
+    try:
+        yield
+    finally:
+        fig.set_size_inches(width, height, forward=False)
+        fit_margins(fig)
 
 
 def figure_to_png(fig, dpi=300):
@@ -301,11 +326,11 @@ def fig_frontier(X, Y, eff, model="BCC", orient="input", labels=None,
     _style(ax, title or f"Efficiency frontier - {model.upper()} ({orient}-oriented)",
            xl, yl)
     if not exact:
-        fig.text(0.5, -0.005,
+        fig.text(0.5, 0.005,
                  "2-D projection of a multi-dimensional technology: axes are "
                  "mean-normalised aggregates of all inputs / outputs.",
-                 ha="center", fontsize=_fs(7.8), color=_muted())
-    fig.tight_layout()
+                 ha="center", va="bottom", fontsize=_fs(7.8), color=_muted())
+    fit_margins(fig)
     return fig
 
 

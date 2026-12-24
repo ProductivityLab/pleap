@@ -25,6 +25,7 @@ from pleap.core.dea import dea, rts_classify
 from pleap.core.bootstrap import bootstrap_dea
 from pleap.core.malmquist import malmquist
 from pleap.core import secondstage as ss
+from pleap.gui import display
 from pleap.gui.viz_tab import VizTabMixin
 
 
@@ -156,8 +157,7 @@ class MainWindow(VizTabMixin, QtWidgets.QMainWindow):
         logo = QtWidgets.QLabel()
         png = resource_path("assets/lab_logo.png")
         if os.path.exists(png):
-            pm = QtGui.QPixmap(png).scaledToHeight(56, QtCore.Qt.SmoothTransformation)
-            logo.setPixmap(pm)
+            logo.setPixmap(display.sharp_pixmap(png, 56, self))
         else:
             logo.setText("[LOGO]"); logo.setFixedSize(56, 56)
         h.addWidget(logo)
@@ -453,7 +453,7 @@ class MainWindow(VizTabMixin, QtWidgets.QMainWindow):
         h.addWidget(run); h.addStretch(1)
         v.addLayout(h)
         self.txt_reg = QtWidgets.QPlainTextEdit(); self.txt_reg.setReadOnly(True)
-        self.txt_reg.setFont(QtGui.QFont("Consolas", 10))
+        self.txt_reg.setFont(display.mono_font())
         v.addWidget(self.txt_reg, 1)
         return w
 
@@ -567,7 +567,7 @@ class MainWindow(VizTabMixin, QtWidgets.QMainWindow):
         h.addWidget(run); h.addStretch(1)
         v.addLayout(h)
         self.txt_grp = QtWidgets.QPlainTextEdit(); self.txt_grp.setReadOnly(True)
-        self.txt_grp.setFont(QtGui.QFont("Consolas", 10))
+        self.txt_grp.setFont(display.mono_font())
         v.addWidget(self.txt_grp, 1)
         return w
 
@@ -647,8 +647,10 @@ class MainWindow(VizTabMixin, QtWidgets.QMainWindow):
 
 def main():
     _set_app_user_model_id()
+    display.prepare_display()
     app = QtWidgets.QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    display.use_system_font(app)
     ico = resource_path("assets/lab_logo.ico")
     if os.path.exists(ico):
         app.setWindowIcon(QtGui.QIcon(ico))
@@ -659,7 +661,9 @@ def main():
                    QtCore.Qt.AlignCenter, QtGui.QColor("white"))
     sp.show(); app.processEvents()
     QtCore.QTimer.singleShot(1200, sp.close)
-    win = MainWindow(); win.show()
+    win = MainWindow()
+    display.fit_to_screen(win)
+    win.show()
     sys.exit(app.exec_())
 
 

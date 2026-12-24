@@ -306,7 +306,17 @@ the package (`src/pleap/assets/`), are declared as package data, and are
 resolved relative to the package, so they travel with a checkout, a wheel and
 a PyInstaller bundle alike. Pre-1.12 bundle layouts are still accepted.
 
-### Fixed: two displays in the Visualization tab
+### Changed: font and window size on Windows
+
+- **Font.** PLEAP never set one, and Qt 5 then takes the font Windows keeps for
+  old programs: Gulim on Korean Windows. The interface now has the font of
+  Windows' own windows, Malgun Gothic on Korean Windows and Segoe UI on English.
+- **Display scaling.** The window follows the scaling set in Windows. Only the
+  text did before, so at 175 % the window opened too small for it and hid the
+  tabs from "7. Visualization" on. It also opens inside the screen on small
+  laptops, and the logo is sharp on scaled displays.
+
+### Fixed: displays in the Visualization tab
 
 - **Efficiency histogram.** It covers 0 to 1, so a frontier score stored as
   1 + 4 × 10⁻¹⁵ (see the rank tests above) fell outside it and the unit was
@@ -315,6 +325,11 @@ a PyInstaller bundle alike. Pre-1.12 bundle layouts are still accepted.
   efficient units in the legend were right.
 - **Period box.** It was only as wide as its first entry, "All", and on Windows
   showed 2023 as "20". It now grows with the periods of the panel.
+- **Chart margins.** They were set once, for the size a chart was made at, so a
+  low window cut the title and the axis labels. They now follow the window, and
+  a chart saved from a low window is at least 4.5 inches high. The note under
+  the frontier of several inputs or outputs, cut in every window, has a line of
+  its own.
 
 ### Changed
 

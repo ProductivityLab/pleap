@@ -227,3 +227,107 @@ def test_the_period_box_shows_the_whole_year(app):
     assert opt.currentText == "2023"
     assert box.fontMetrics().horizontalAdvance("2023") <= field.width()
     w.close()
+
+
+def test_the_display_is_prepared_before_the_application(monkeypatch):
+    """Qt ignores the scaling attributes once a QApplication exists."""
+    from pleap.gui import display, main_window
+    order = []
+
+    class Stop(Exception):
+        pass
+
+    def application(argv):
+        order.append("application")
+        raise Stop
+
+    monkeypatch.setattr(display, "prepare_display", lambda: order.append("display"))
+    monkeypatch.setattr(main_window.QtWidgets, "QApplication", application)
+    with pytest.raises(Stop):
+        main_window.main()
+    assert order == ["display", "application"]
+
+
+def test_only_windows_is_given_another_font(monkeypatch):
+    """Qt 5 falls back on Gulim there; elsewhere its default is the right one."""
+    from pleap.gui import display
+
+    class App:
+        def __init__(self):
+            self.used = None
+
+        def font(self, name):
+            return f"font of a {name}"
+
+        def setFont(self, font):
+            self.used = font
+
+    for platform, font in (("linux", None), ("darwin", None),
+                           ("win32", "font of a QMessageBox")):
+        a = App()
+        with monkeypatch.context() as m:
+            m.setattr(display.sys, "platform", platform)
+            display.use_system_font(a)
+        assert a.used == font, platform
+
+
+def test_the_window_opens_inside_a_small_screen(app):
+    """1366 x 768 with a taskbar is less than the 1240 x 820 it asks for."""
+    from PyQt5 import QtCore
+    from pleap.gui import display
+    from pleap.gui.main_window import MainWindow
+    w = MainWindow()
+    area = QtCore.QRect(0, 0, 1366, 728)
+    display.fit_to_screen(w, area, frame=40)
+    assert (w.width(), w.height()) == (1240, 688)
+    assert area.contains(QtCore.QRect(w.pos(), QtCore.QSize(1240, 688 + 40)))
+    w.close()
+
+
+def test_the_logo_has_the_pixels_of_a_scaled_display(app):
+    from pleap.gui import display
+    from pleap.gui.main_window import resource_path
+
+    class Widget:
+        def devicePixelRatioF(self):
+            return 1.75
+
+    pm = display.sharp_pixmap(resource_path("assets/lab_logo.png"), 56, Widget())
+    assert pm.height() == 98 and pm.devicePixelRatioF() == 1.75
+
+
+@pytest.fixture
+def low_chart(app, win):
+    """A 1920 x 1080 laptop at 150 % leaves a chart about 300 pixels."""
+    from PyQt5 import QtCore, QtGui
+    from pleap.viz import figures
+    X = [[1.0, 2.0], [2.0, 1.0], [3.0, 3.0]]
+    fig = figures.fig_frontier(X, [[1.0], [1.0], [1.0]], [1.0, 1.0, 0.5])
+    win._show_fig(fig)
+    app.sendEvent(fig.canvas, QtGui.QResizeEvent(QtCore.QSize(1150, 290),
+                                                 fig.canvas.size()))
+    fig.canvas.draw()
+    return fig
+
+
+def test_a_chart_keeps_its_labels_in_a_low_window(low_chart):
+    fig = low_chart
+    ax, (note,) = fig.axes[0], fig.texts
+    assert fig.bbox.height == pytest.approx(290)
+    for text in (ax.title, ax.xaxis.label, note):
+        box = text.get_window_extent()
+        assert box.y0 >= 0 and box.y1 <= 290, text.get_text()
+    assert note.get_window_extent().y1 <= ax.xaxis.label.get_window_extent().y0
+
+
+def test_a_low_window_does_not_flatten_the_saved_chart(win, low_chart,
+                                                       monkeypatch, tmp_path):
+    from matplotlib.image import imread
+    fn = str(tmp_path / "chart.png")
+    monkeypatch.setattr(QtWidgets.QFileDialog, "getSaveFileName",
+                        staticmethod(lambda *a, **k: (fn, "")))
+    monkeypatch.setattr(QtWidgets.QMessageBox, "information",
+                        staticmethod(lambda *a, **k: None))
+    win.viz_save_fig()
+    assert imread(fn).shape[0] > 4 * 300, "saved lower than four inches"
+    assert low_chart.get_figheight() == pytest.approx(2.9), "the screen changed"
