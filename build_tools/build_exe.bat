@@ -94,6 +94,12 @@ if not exist dist\PLEAP\PLEAP.exe (
     pause & exit /b 1
 )
 
+REM The licence and the sample data also go next to PLEAP.exe, where users look.
+copy /y LICENSE.txt dist\PLEAP\ >nul
+if errorlevel 1 ( echo [ERROR] LICENSE.txt was not copied & pause & exit /b 1 )
+xcopy /e /i /y examples dist\PLEAP\examples >nul
+if errorlevel 1 ( echo [ERROR] examples was not copied & pause & exit /b 1 )
+
 echo.
 echo  OK -- dist\PLEAP\PLEAP.exe built successfully.
 endlocal

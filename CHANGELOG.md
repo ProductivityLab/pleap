@@ -328,6 +328,8 @@ a PyInstaller bundle alike. Pre-1.12 bundle layouts are still accepted.
 - The sample data sets moved from `sample/` to `examples/`, with a guide. The
   guide and the explanation sheets now quote v1.12's results; for the bootstrap
   and the group tests they still gave earlier ones.
+- The packaged Windows build carries `LICENSE.txt` and `examples` next to
+  `PLEAP.exe`.
 - Documentation added: `README.md` (English), `docs/validation.md`,
   `CONTRIBUTING.md`, `CITATION.cff`.
 

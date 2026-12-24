@@ -12,10 +12,10 @@ build_tools\build_exe.bat
 ```
 
 needs Python 3.10 or newer (64-bit) on the PATH and builds `dist\PLEAP\`:
-`PLEAP.exe` and the `_internal` folder it needs (Python,
-Qt, NumPy, SciPy and the example data sets). `PLEAP.exe` does not run on its
-own; zip the whole `dist\PLEAP` folder (`PLEAP-v1.12-windows.zip`) and attach
-that to the release, with its SHA-256
+`PLEAP.exe`, the `_internal` folder it needs (Python, Qt, NumPy, SciPy), and
+next to them `LICENSE.txt` and the sample data in `examples`. `PLEAP.exe` does
+not run on its own; zip the whole `dist\PLEAP` folder
+(`PLEAP-v1.12-windows.zip`) and attach that to the release, with its SHA-256
 (`certutil -hashfile PLEAP-v1.12-windows.zip SHA256`).
 
 ## The installer (optional)
@@ -70,8 +70,8 @@ mismatch shows up as "ISCC reported success but `Output\...exe` not found".
   updating an older spec file, drop `--collect-all pulp`.
 - **`src` layout.** `--paths src` is what lets PyInstaller find the package;
   the entry point is `src\pleap\__main__.py`, not the old `pleap_main.py`.
-- **Sample data.** `examples\` is bundled into the installed folder (it used
-  to be `sample\`).
+- **Sample data.** `examples\` (it used to be `sample\`) is bundled into
+  `_internal` and copied next to `PLEAP.exe`, where users look for it.
 - **Antivirus false positives** are common for PyInstaller output. Publish the
   SHA-256 of the installer alongside it on the Releases page so users can check
   what they downloaded.
