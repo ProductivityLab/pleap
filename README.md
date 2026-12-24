@@ -135,12 +135,13 @@ python docs/make_figures.py          # writes docs/figures/, prints every quoted
 It is deterministic given the seed (B = 2000, seed 12345); the bootstrap takes
 a couple of minutes and everything else seconds. The script also asserts that
 the appendix table and the text report the same regression, so the two cannot
-drift apart unnoticed. Figure 1 needs the GUI dependencies. Figure 5 is a
-screenshot of the exported appendix taken with Node.js and Playwright
-(`npm install playwright`, then `npx playwright install chromium`); without
-them the script still writes the appendix and prints where, so it can be
-opened and captured by hand. Temporary files go to the system's temporary
-folder, so the script runs on Windows, macOS and Linux alike.
+drift apart unnoticed. Figure 1, the program window, is taken on Windows only
+and needs the GUI dependencies. Figure 5 is a screenshot of the exported
+appendix taken with Node.js and Playwright (`npm install playwright`, then `npx
+playwright install chromium`); without them the script still writes the
+appendix and prints where, so it can be opened and captured by hand. Temporary
+files go to the system's temporary folder, so the script runs on Windows, macOS
+and Linux alike.
 
 ### As a library
 

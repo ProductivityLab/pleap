@@ -1087,7 +1087,7 @@ Rscript docs/external_reference/reference_scaling.R    # Benchmarking on SC
 python docs/external_reference/exact_dea.py tests/data/scaling_case.csv x1,x2 y tests/data/scaling_case_exact.csv
 python docs/scaling_stress.py                          # section 4.3: 100 draws and the sweep (~10 min)
 
-python docs/make_figures.py  # every figure and number in the paper (~3 min; Figure 5 needs Node.js and Playwright)
+python docs/make_figures.py  # every figure and number in the paper (~3 min; Figure 1 needs Windows, Figure 5 Node.js and Playwright)
 python docs/sw_coverage.py 100; python docs/sw_coverage.py 200; python docs/sw_coverage.py 400   # section 10 (~1 hour each)
 ```
 
