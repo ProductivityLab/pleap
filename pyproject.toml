@@ -49,7 +49,8 @@ dependencies = [
 [project.optional-dependencies]
 # The graphical interface.  The computational core (pleap.core) has no Qt
 # dependency, so it can be imported, scripted and tested without a display.
-gui = ["PyQt5>=5.15"]
+# 5.15.12 (22 December 2026) does not find its Qt plugins on Linux and stops at start-up.
+gui = ["PyQt5>=5.15,!=5.15.12"]
 test = ["pytest>=7.4", "pytest-cov>=4.1"]
 build = ["pyinstaller>=6.0", "Pillow>=10.0"]
 

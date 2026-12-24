@@ -323,6 +323,8 @@ a PyInstaller bundle alike. Pre-1.12 bundle layouts are still accepted.
 - Packaging moved to `pyproject.toml`. The interface is an optional extra, so
   `pip install pleap` gives the analysis layer with no Qt dependency and no
   need for a display.
+- PyQt5 5.15.12 (22 December 2026) is excluded: on Linux it does not find its
+  Qt plugins, and the interface stops at start-up.
 - The sample data sets moved from `sample/` to `examples/`, with a guide.
 - Documentation added: `README.md` (English), `docs/validation.md`,
   `CONTRIBUTING.md`, `CITATION.cff`.
