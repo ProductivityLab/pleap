@@ -203,3 +203,27 @@ def test_the_regression_tab_offers_simar_wilson(win):
     tip = win.cmb_regtype.toolTip()
     assert "not valid" in tip and "bootstrap" in tip, \
         "the control must say why the conventional errors are not enough"
+
+
+def test_the_period_box_shows_the_whole_year(app):
+    """It first holds only "All"; a four-digit year must not be cut to "20"."""
+    import pandas as pd
+    from pleap.gui.main_window import MainWindow
+    w = MainWindow()
+    w.show()
+    w.tabs.setCurrentIndex([w.tabs.tabText(i) for i in range(w.tabs.count())]
+                           .index("7. Visualization"))
+    app.processEvents()
+    w.results["malm"] = {"df": pd.DataFrame({"t(Period)": [2022, 2023]})}
+    w.cmb_chart.setCurrentText("Malmquist - EC vs TC quadrant")
+    box = w.cmb_vperiod
+    box.setCurrentText("2023")
+    app.processEvents()
+    opt = QtWidgets.QStyleOptionComboBox()
+    box.initStyleOption(opt)
+    field = box.style().subControlRect(
+        QtWidgets.QStyle.CC_ComboBox, opt,
+        QtWidgets.QStyle.SC_ComboBoxEditField, box)
+    assert opt.currentText == "2023"
+    assert box.fontMetrics().horizontalAdvance("2023") <= field.width()
+    w.close()

@@ -118,6 +118,15 @@ def test_distribution_and_ranking_figures(solved):
     assert F.fig_eff_bar(solved["eff"], labels=solved["labels"], top=15).axes
 
 
+def test_every_score_is_in_the_histogram():
+    """A frontier score of 1 + 4e-15 is still a DMU in the last bar."""
+    eff = [1.0 + 3.6e-15, 1.0 - 4e-16, 1.0, 1.0 + 2e-16, 0.98, 0.73]
+    ax = F.fig_eff_hist(eff).axes[0]
+    counts = [p.get_height() for p in ax.patches]
+    assert sum(counts) == len(eff)
+    assert counts[-1] == 5
+
+
 def test_bootstrap_figure(boot):
     fig = F.fig_boot_ci(boot, top=20)
     assert fig.axes

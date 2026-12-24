@@ -306,6 +306,16 @@ the package (`src/pleap/assets/`), are declared as package data, and are
 resolved relative to the package, so they travel with a checkout, a wheel and
 a PyInstaller bundle alike. Pre-1.12 bundle layouts are still accepted.
 
+### Fixed: two displays in the Visualization tab
+
+- **Efficiency histogram.** It covers 0 to 1, so a frontier score stored as
+  1 + 4 × 10⁻¹⁵ (see the rank tests above) fell outside it and the unit was
+  missing from the last bar: 4 of the 24 cafés in `examples/02_카페_DEA.xlsx`.
+  Scores within 10⁻⁶ of 1 are now counted as 1. The mean and the number of
+  efficient units in the legend were right.
+- **Period box.** It was only as wide as its first entry, "All", and on Windows
+  showed 2023 as "20". It now grows with the periods of the panel.
+
 ### Changed
 
 - The package moved to a `src/` layout; `python -m pleap` and the installed

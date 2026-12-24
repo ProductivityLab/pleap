@@ -90,6 +90,8 @@ class VizTabMixin:
         h.addWidget(QtWidgets.QLabel("Chart:")); h.addWidget(self.cmb_chart)
 
         self.cmb_vperiod = QtWidgets.QComboBox(); self.cmb_vperiod.addItem("All")
+        # The box starts out only wide enough for "All"; let it grow with the years.
+        self.cmb_vperiod.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToContents)
         h.addWidget(QtWidgets.QLabel("Period:")); h.addWidget(self.cmb_vperiod)
 
         self.cmb_vindex = QtWidgets.QComboBox(); self.cmb_vindex.addItems(["MI", "EC", "TC"])

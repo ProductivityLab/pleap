@@ -311,6 +311,10 @@ def fig_frontier(X, Y, eff, model="BCC", orient="input", labels=None,
 
 def fig_eff_hist(eff, model="BCC", orient="input", bins=20):
     eff = np.asarray(eff, float); eff = eff[np.isfinite(eff)]
+    # The linear programs return a frontier score as 1 only up to rounding.
+    # A score of 1 + 4e-15 lies outside the histogram's range and would vanish
+    # from the last bar.
+    eff = np.where(np.abs(eff - 1.0) < 1e-6, 1.0, eff)
     fig = _new_fig(7.2, 4.6); ax = fig.add_subplot(111)
     ax.hist(eff, bins=bins, range=(0, 1), color=_c("eff"), alpha=0.82,
             edgecolor=_bg(), lw=0.7)
