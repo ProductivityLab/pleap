@@ -325,7 +325,9 @@ a PyInstaller bundle alike. Pre-1.12 bundle layouts are still accepted.
   need for a display.
 - PyQt5 5.15.12 (22 December 2026) is excluded: on Linux it does not find its
   Qt plugins, and the interface stops at start-up.
-- The sample data sets moved from `sample/` to `examples/`, with a guide.
+- The sample data sets moved from `sample/` to `examples/`, with a guide. The
+  guide and the explanation sheets now quote v1.12's results; for the bootstrap
+  and the group tests they still gave earlier ones.
 - Documentation added: `README.md` (English), `docs/validation.md`,
   `CONTRIBUTING.md`, `CITATION.cff`.
 
